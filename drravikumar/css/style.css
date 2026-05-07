@@ -55,6 +55,28 @@
     --radius-xl: 24px;
     --radius-2xl: 32px;
     --radius-full: 9999px;
+
+    /* Responsive Typography */
+    --fs-h1: 3.5rem;
+    --fs-h2: 2.5rem;
+    --fs-h3: 1.5rem;
+    --fs-body: 1.125rem;
+}
+
+@media (max-width: 1024px) {
+    :root {
+        --fs-h1: 2.75rem;
+        --fs-h2: 2rem;
+        --fs-body: 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    :root {
+        --fs-h1: 2rem;
+        --fs-h2: 1.75rem;
+        --fs-h3: 1.25rem;
+    }
 }
 
 * {
@@ -179,7 +201,25 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 20px 0px;
+    padding: 40px 0;
+    width: 100%;
+}
+
+.map-con iframe {
+    width: 90%;
+    max-width: 1200px;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+}
+
+@media (max-width: 768px) {
+    .map-con iframe {
+        width: 100%;
+        height: 350px;
+    }
+    .map-con {
+        padding: 20px var(--spacing-sm);
+    }
 }
 
 /* Container */
@@ -1418,7 +1458,7 @@ body {
 
 @media (max-width: 768px) {
     .container {
-        padding: 0 var(--spacing-md);
+        padding: 0 var(--spacing-sm);
     }
     
     .menu-toggle {
@@ -1469,6 +1509,21 @@ body {
     .hero-buttons,
     .cta-buttons {
         flex-direction: column;
+        width: 100%;
+    }
+    
+    .hero-buttons .btn-primary,
+    .hero-buttons .btn-secondary,
+    .cta-buttons .btn-primary,
+    .cta-buttons .btn-secondary,
+    .cta-buttons .btn-outline-light {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .hero {
+        padding: 100px 0 40px;
+        min-height: auto;
     }
     
     .hero-stats {
@@ -1482,10 +1537,15 @@ body {
     
     .services-grid {
         grid-template-columns: 1fr;
+        gap: var(--spacing-md);
+    }
+    
+    .service-card {
+        padding: var(--spacing-lg);
     }
     
     .service-image {
-        height: 120px;
+        height: 200px;
     }
     
     .hospital-affiliations ul {
@@ -1534,7 +1594,118 @@ body {
     }
 }
 
-/* Animations */
+/* Page Header Utility */
+.page-header {
+    padding: 150px 0 80px;
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+}
+
+.page-header h1 {
+    font-size: var(--fs-h1);
+    margin-bottom: var(--spacing-sm);
+}
+
+.page-header p {
+    font-size: var(--fs-body);
+    opacity: 0.9;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        padding: 120px 0 60px;
+    }
+}
+
+/* Shared Layout Grids */
+.about-full-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-3xl);
+    align-items: start;
+}
+
+.about-full-image img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-lg);
+}
+
+.contact-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-3xl);
+}
+
+.contact-main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-3xl);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-md);
+}
+
+@media (max-width: 1024px) {
+    .about-full-grid,
+    .contact-main-grid {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-2xl);
+    }
+    
+    .contact-info-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .contact-info-grid,
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Scroll Reveal Animations */
+.reveal {
+    opacity: 0;
+    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: opacity, transform;
+}
+
+.reveal-fade-up {
+    transform: translateY(40px);
+}
+
+.reveal-fade-in {
+    transform: none;
+}
+
+.reveal-zoom-in {
+    transform: scale(0.95);
+}
+
+.reveal-visible {
+    opacity: 1;
+    transform: translate(0) scale(1);
+}
+
+/* Staggered Delays */
+.delay-100 { transition-delay: 100ms; }
+.delay-200 { transition-delay: 200ms; }
+.delay-300 { transition-delay: 300ms; }
+.delay-400 { transition-delay: 400ms; }
+.delay-500 { transition-delay: 500ms; }
+
+/* Existing Animations */
 @keyframes fadeUp {
     from {
         opacity: 0;

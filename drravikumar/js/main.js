@@ -45,19 +45,36 @@ if (cursorDot && cursorOutline) {
     updateCursor();
     
     // Hover effect for interactive elements
-    const interactiveElements = document.querySelectorAll('a, button, .service-card, .btn-primary, .btn-secondary');
-    
-    interactiveElements.forEach(el => {
-        el.addEventListener('mouseenter', () => {
-            outlineScale = 1.5;
-            cursorOutline.style.borderColor = 'var(--secondary)';
-        });
+    const updateInteractiveElements = () => {
+        const interactiveElements = document.querySelectorAll('a, button, .service-card, .btn-primary, .btn-secondary, .nav-link, .stat-card, .faq-question');
         
-        el.addEventListener('mouseleave', () => {
-            outlineScale = 1;
-            cursorOutline.style.borderColor = 'var(--primary-light)';
+        interactiveElements.forEach(el => {
+            // Remove existing listeners to avoid duplicates
+            el.removeEventListener('mouseenter', cursorEnter);
+            el.removeEventListener('mouseleave', cursorLeave);
+            
+            el.addEventListener('mouseenter', cursorEnter);
+            el.addEventListener('mouseleave', cursorLeave);
         });
-    });
+    };
+
+    function cursorEnter() {
+        outlineScale = 1.5;
+        cursorOutline.style.borderColor = 'var(--secondary)';
+        cursorDot.style.transform = `translate(${mouseX - 4}px, ${mouseY - 4}px) scale(2)`;
+        cursorDot.style.background = 'var(--secondary)';
+    }
+
+    function cursorLeave() {
+        outlineScale = 1;
+        cursorOutline.style.borderColor = 'var(--primary-light)';
+        cursorDot.style.transform = `translate(${mouseX - 4}px, ${mouseY - 4}px) scale(1)`;
+        cursorDot.style.background = 'var(--primary)';
+    }
+
+    document.addEventListener('DOMContentLoaded', updateInteractiveElements);
+    // Also run on window load to catch everything
+    window.addEventListener('load', updateInteractiveElements);
 }
 
 // Navigation Scroll Effect
@@ -133,40 +150,43 @@ const observerOptions = {
     rootMargin: '0px 0px -50px 0px'
 };
 
-const observer = new IntersectionObserver((entries) => {
+const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
-            entry.target.style.opacity = '1';
-            entry.target.style.transform = 'translateY(0)';
-            observer.unobserve(entry.target);
+            entry.target.classList.add('reveal-visible');
+            revealObserver.unobserve(entry.target);
         }
     });
 }, observerOptions);
 
-// Observe elements with animation classes
-document.querySelectorAll('.service-card, .testimonial-card, .stat-card, .facility-item').forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(30px)';
-    el.style.transition = 'all 0.6s ease';
-    observer.observe(el);
+// Observe elements with reveal classes
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.reveal').forEach(el => {
+        revealObserver.observe(el);
+    });
 });
 
 // Number Counter Animation
-const counters = document.querySelectorAll('.stat-number');
-
 const animateCounter = (counter) => {
-    const target = parseInt(counter.innerText);
+    const text = counter.innerText;
+    const target = parseInt(text.replace(/[^0-9]/g, ''));
+    const suffix = text.replace(/[0-9]/g, '');
+    
     if (isNaN(target)) return;
     
     let current = 0;
-    const increment = target / 50;
+    const duration = 2000;
+    const steps = 50;
+    const increment = target / steps;
+    const stepTime = duration / steps;
+    
     const updateCounter = () => {
         if (current < target) {
             current += increment;
-            counter.innerText = Math.ceil(current);
-            setTimeout(updateCounter, 20);
+            counter.innerText = Math.ceil(current) + suffix;
+            setTimeout(updateCounter, stepTime);
         } else {
-            counter.innerText = target;
+            counter.innerText = target + suffix;
         }
     };
     updateCounter();
@@ -176,17 +196,15 @@ const animateCounter = (counter) => {
 const counterObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
-            const counters = entry.target.querySelectorAll('.stat-number');
-            counters.forEach(counter => animateCounter(counter));
+            animateCounter(entry.target);
             counterObserver.unobserve(entry.target);
         }
     });
 }, { threshold: 0.5 });
 
-const statsSection = document.querySelector('.hero-stats, .about-stats');
-if (statsSection) {
-    counterObserver.observe(statsSection);
-}
+document.querySelectorAll('.stat-number').forEach(counter => {
+    counterObserver.observe(counter);
+});
 
 // Smooth Scroll for anchor links
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -215,10 +233,18 @@ if (backToTop) {
 
 // Parallax Effect for Hero
 window.addEventListener('scroll', () => {
-    const scrolled = window.pageYOffset;
-    const hero = document.querySelector('.hero');
-    if (hero) {
-        hero.style.transform = `translateY(${scrolled * 0.5}px)`;
+    if (window.innerWidth > 1024) {
+        const scrolled = window.pageYOffset;
+        const hero = document.querySelector('.hero');
+        const heroVisual = document.querySelector('.hero-visual');
+        if (hero) {
+            // Apply a subtle parallax to the background instead of the whole section
+            hero.style.backgroundPositionY = `${scrolled * 0.5}px`;
+        }
+        if (heroVisual) {
+            // Move the visual element slightly for depth
+            heroVisual.style.transform = `translateY(${scrolled * 0.1}px)`;
+        }
     }
 });
 
@@ -231,10 +257,14 @@ floatingShapes.forEach((shape, index) => {
 
 // Image Loading Animation
 document.querySelectorAll('img').forEach(img => {
-    img.addEventListener('load', () => {
+    if (img.complete) {
         img.style.opacity = '1';
-    });
-    img.style.opacity = '0';
+    } else {
+        img.addEventListener('load', () => {
+            img.style.opacity = '1';
+        });
+        img.style.opacity = '0';
+    }
     img.style.transition = 'opacity 0.5s ease';
 });
 
